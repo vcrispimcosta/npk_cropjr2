@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Jr - Sistema de Adubação NPK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <h1 class="logo">🌾 Crop Jr - Consultoria Agro</h1>
+                    <h2 class="title">Sistema de Adubação NPK v2 - Múltiplas Amostras</h2>
+                    <p class="subtitle">Manual RS/SC - UFSM</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="container">
+                <!-- Como usar o sistema -->
+                <section class="how-to-use">
+                    <button class="how-to-toggle" onclick="toggleHowTo()">
+                        📋 Como usar o sistema <span id="toggle-icon">▼</span>
+                    </button>
+                    <div class="how-to-content" id="how-to-content">
+                        <ol>
+                            <li><strong>Configure os dados globais:</strong> Preencha informações da fazenda, cultura e sistema de manejo</li>
+                            <li><strong>Adicione amostras:</strong> Clique em "Adicionar Amostra" e preencha os dados de análise de solo</li>
+                            <li><strong>Calcule recomendações:</strong> Use o botão "Calcular Todas" para processar as amostras</li>
+                            <li><strong>Visualize resultados:</strong> Veja as classificações e doses recomendadas para cada amostra</li>
+                            <li><strong>Exporte relatório:</strong> Use "Exportar CSV" para salvar os dados e resultados</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- Configurações Globais -->
+                <section class="global-config card">
+                    <h3>Configurações Globais</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Município</label>
+                            <input type="text" class="form-control" id="municipio" placeholder="Nome do município">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fazenda</label>
+                            <input type="text" class="form-control" id="fazenda" placeholder="Nome da fazenda">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Talhão</label>
+                            <input type="text" class="form-control" id="talhao" placeholder="Identificação do talhão">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cultura *</label>
+                            <select class="form-control" id="cultura" required>
+                                <option value="">Selecione a cultura</option>
+                                <option value="Soja">Soja</option>
+                                <option value="Milho">Milho</option>
+                                <option value="Trigo">Trigo</option>
+                                <option value="Arroz irrigado">Arroz irrigado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sistema de Manejo *</label>
+                            <select class="form-control" id="sistema-manejo" required>
+                                <option value="">Selecione o sistema</option>
+                                <option value="Plantio Direto Consolidado">Plantio Direto Consolidado</option>
+                                <option value="Plantio Direto Implantação">Plantio Direto Implantação</option>
+                                <option value="Cultivo Convencional">Cultivo Convencional</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cultura Antecessora *</label>
+                            <select class="form-control" id="cultura-antecessora" required>
+                                <option value="">Selecione a cultura antecessora</option>
+                                <option value="leguminosa">Leguminosa</option>
+                                <option value="consorciacao">Consorciação/Pousio</option>
+                                <option value="graminea">Gramínea</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Área Total (ha)</label>
+                            <input type="number" class="form-control" id="area-total" placeholder="0.00" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Expectativa de Produtividade (t/ha) *</label>
+                            <input type="number" class="form-control" id="expectativa-produtividade" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sistema de Amostras -->
+                <section class="samples-section">
+                    <div class="samples-header card">
+                        <div class="samples-controls">
+                            <div class="sample-counter">
+                                <span>Amostras: <span id="sample-count">0</span> / 100</span>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn--primary" onclick="addSample()">➕ Adicionar Amostra</button>
+                                <button class="btn btn--primary" onclick="calculateAll()">🧮 Calcular Todas</button>
+                                <button class="btn btn--secondary" onclick="clearAll()">🗑️ Limpar Tudo</button>
+                                <button class="btn btn--primary" onclick="exportCSV()">📁 Exportar CSV</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Container das amostras -->
+                    <div id="samples-container"></div>
+                </section>
+
+                <!-- Resultados -->
+                <section class="results-section" id="results-section" style="display: none;">
+                    <div class="card">
+                        <h3>Resultados das Análises</h3>
+                        <div id="results-container"></div>
+                    </div>
+                </section>
+
+                <!-- Resumo Geral -->
+                <section class="summary-section" id="summary-section" style="display: none;">
+                    <div class="card">
+                        <h3>Resumo Geral</h3>
+                        <div id="summary-container"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de alerta -->
+    <div id="alert-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="modal-title">Atenção</h4>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--primary" onclick="closeModal()">OK</button>
+            </div>
+        </div>
+        <div class="modal-backdrop" onclick="closeModal()"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
